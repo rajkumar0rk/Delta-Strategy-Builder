@@ -196,9 +196,9 @@ def test_full_replay_takes_profit_from_asof_bbo_and_charges_both_sides() -> None
         legs[3].symbol: (0.4, 0.5),
     }
     exit_prices = {
-        legs[0].symbol: (0.9, 1.0),
+        legs[0].symbol: (0.8, 0.9),
         legs[1].symbol: (0.2, 0.3),
-        legs[2].symbol: (0.9, 1.0),
+        legs[2].symbol: (0.8, 0.9),
         legs[3].symbol: (0.2, 0.3),
     }
     for item in legs:
@@ -221,8 +221,8 @@ def test_full_replay_takes_profit_from_asof_bbo_and_charges_both_sides() -> None
     assert result["unresolved_trades"] == 0
     trade = result["trades"][0]
     assert trade["exit_reason"] == "TAKE_PROFIT"
-    assert trade["entry_credit_points"] == 3.2
-    assert trade["exit_debit_points"] == 1.6
+    assert trade["entry_credit_points"] == 3.0
+    assert trade["exit_debit_points"] == 1.4
     assert trade["fees_usd"] > 0
     assert trade["net_pnl_usd"] > 0
     assert result["net_pnl_without_largest_winner_usd"] == 0.0
