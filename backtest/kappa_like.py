@@ -438,12 +438,16 @@ def _run_day(
 
     call_width = legs["long_call"].strike - legs["short_call"].strike
     put_width = legs["short_put"].strike - legs["long_put"].strike
-    max_loss_per_unit = max(0.0, max(call_width, put_width) - credit_points) * contract_value
-    max_loss_per_unit += 2.0 * entry_fee_per_unit
+    expiry_max_loss_per_unit = max(0.0, max(call_width, put_width) - credit_points) * contract_value
+    # Size against the worse of expiry loss and the configured stop loss, plus a
+    # two-sided fee reserve. This avoids oversized quantities when opening credit
+    # happens to exceed a spread width.
+    risk_per_unit = max(expiry_max_loss_per_unit, credit_points * contract_value)
+    risk_per_unit += 2.0 * entry_fee_per_unit
     risk_budget = equity * config.risk_per_trade_fraction
     quantity = quantity_for_risk_budget(
         risk_budget_usd=risk_budget,
-        max_loss_per_unit_usd=max_loss_per_unit,
+        max_loss_per_unit_usd=risk_per_unit,
         options=list(legs.values()),
     )
     if quantity <= 0:
@@ -538,7 +542,8 @@ def _run_day(
         "exit_fees_usd": exit_fees,
         "fees_usd": entry_fees + exit_fees,
         "net_pnl_usd": net_pnl,
-        "estimated_max_loss_usd": max_loss_per_unit * quantity,
+        "estimated_expiry_max_loss_usd": expiry_max_loss_per_unit * quantity + 2.0 * entry_fees,
+        "estimated_risk_at_stop_usd": risk_per_unit * quantity,
         "risk_budget_usd": risk_budget,
         "exit_reason": exit_reason,
         "holding_minutes": (exit_time_ns - entry_ns) / (60 * NS),
