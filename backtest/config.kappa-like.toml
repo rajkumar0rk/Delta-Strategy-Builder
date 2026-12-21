@@ -1,0 +1,42 @@
+# Kappa-inspired reference scenario.
+# This is a new research hypothesis, not a copy of Vecktor's undisclosed rules.
+# end_date is exclusive. The default range follows the archive coverage documented
+# in .codex/project-context/DATA.md; extend it only after syncing completed dates.
+
+[backtest]
+archive_directory = "backtest/data/delta-history"
+start_date = "2025-01-01"
+end_date = "2026-10-04"
+initial_capital_usd = 100.0
+
+[entry]
+time_ist = "16:00"
+max_quote_delay_seconds = 60
+
+[structure]
+# Sell both sides outside spot and buy farther OTM wings to cap expiry risk.
+short_otm_percent = 0.50
+wing_width_percent = 1.00
+
+[exit]
+# Close after half the opening credit has decayed, or when buyback debit
+# reaches 2x opening credit. Otherwise close using the last fresh BBO before expiry.
+profit_take_fraction = 0.50
+stop_loss_credit_multiple = 2.00
+close_before_expiry_seconds = 60
+
+[risk]
+# Maximum modeled defined-width loss plus fee reserve is capped at 2% of current equity.
+# A trade is rejected if the exchange minimum quantity would exceed this budget.
+risk_per_trade_fraction = 0.02
+
+[execution]
+# Adverse one-tick slippage on each leg; public archive BBO remains low fidelity.
+slippage_ticks = 1
+max_quote_age_seconds = 90
+
+[fees]
+# Same fee assumptions already used by backtest/ema_vwap_research/core.py.
+notional_rate = 0.0001
+premium_cap_rate = 0.035
+gst_rate = 0.18
