@@ -184,10 +184,10 @@ def test_full_replay_takes_profit_from_asof_bbo_and_charges_both_sides() -> None
     entry = ns(day, time(16, 0))
     exit_time = ns(day, time(16, 5))
     legs = [
-        option(day, 101, "CE"),
-        option(day, 106, "CE"),
-        option(day, 99, "PE"),
-        option(day, 94, "PE"),
+        option(day, 101, "CE", contract_value=0.5),
+        option(day, 106, "CE", contract_value=0.5),
+        option(day, 99, "PE", contract_value=0.5),
+        option(day, 94, "PE", contract_value=0.5),
     ]
 
     quotes = []
