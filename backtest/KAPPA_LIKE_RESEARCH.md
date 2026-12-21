@@ -14,8 +14,9 @@ At 16:00 Asia/Kolkata:
 3. Sell one OTM call and one OTM put, each initially 0.50% away from spot.
 4. Buy a farther OTM call and put as protective wings, at least 1.00% of spot
    beyond their respective short strikes.
-5. Size the four-leg package so its defined-width maximum loss plus a
-   conservative fee reserve is no more than 2% of current simulated equity.
+5. Size the four-leg package so the greater of its defined-width expiry loss
+   and the configured stop-loss amount, plus a conservative fee reserve, is
+   no more than 2% of current simulated equity.
    Reject the trade rather than exceed the budget when exchange minimum size
    is too large.
 6. Take profit when the package buyback debit falls to 50% of opening credit.
