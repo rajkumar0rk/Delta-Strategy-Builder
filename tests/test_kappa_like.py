@@ -3,6 +3,8 @@ from __future__ import annotations
 from datetime import date, datetime, time, timedelta, timezone
 from pathlib import Path
 
+import pytest
+
 from backtest.data import HistoricalDataset, OptionQuoteRow, OptionSpec, UnderlyingBarRow
 from backtest.kappa_like import (
     KappaLikeConfig,
@@ -92,10 +94,10 @@ def test_selects_same_day_otm_short_legs_and_protective_wings() -> None:
     day = date(2026, 12, 20)
     entry = ns(day, time(16, 0))
     options = [
-        option(day, 101, "CE"),
-        option(day, 106, "CE"),
-        option(day, 99, "PE"),
-        option(day, 94, "PE"),
+        option(day, 101, "CE", contract_value=0.5),
+        option(day, 106, "CE", contract_value=0.5),
+        option(day, 99, "PE", contract_value=0.5),
+        option(day, 94, "PE", contract_value=0.5),
         option(day + timedelta(days=1), 90, "CE"),
     ]
 
@@ -142,7 +144,7 @@ def test_option_fee_uses_notional_cap_and_gst() -> None:
         premium_cap_rate=0.035,
         gst_rate=0.18,
     )
-    assert fee == 0.0118
+    assert fee == pytest.approx(0.0118)
 
 
 def test_quantity_respects_step_and_risk_budget() -> None:
@@ -221,8 +223,8 @@ def test_full_replay_takes_profit_from_asof_bbo_and_charges_both_sides() -> None
     assert result["unresolved_trades"] == 0
     trade = result["trades"][0]
     assert trade["exit_reason"] == "TAKE_PROFIT"
-    assert trade["entry_credit_points"] == 3.0
-    assert trade["exit_debit_points"] == 1.4
+    assert trade["entry_credit_points"] == pytest.approx(3.0)
+    assert trade["exit_debit_points"] == pytest.approx(1.4)
     assert trade["fees_usd"] > 0
     assert trade["net_pnl_usd"] > 0
     assert result["net_pnl_without_largest_winner_usd"] == 0.0
